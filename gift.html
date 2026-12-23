@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Gift For You</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; background: #000; font-family: Georgia, serif; }
+
+  /* ---------- Стартовый экран с подарком ---------- */
+  #start {
+    position: fixed; inset: 0; z-index: 10;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer;
+    background: linear-gradient(-45deg, #ff6ec4, #7873f5, #4ade80, #facc15, #38bdf8);
+    background-size: 400% 400%;
+    animation: bgShift 10s ease infinite;
+    transition: opacity .6s ease;
+  }
+  @keyframes bgShift {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  .gift {
+    font-size: clamp(90px, 16vw, 160px);
+    animation: bounce 1.6s ease-in-out infinite;
+    filter: drop-shadow(0 12px 20px rgba(0,0,0,.35));
+    position: relative; z-index: 2;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0) rotate(-5deg); }
+    50%      { transform: translateY(-28px) rotate(5deg); }
+  }
+  .hint {
+    margin-top: 26px; color: #fff; font-size: clamp(18px, 3vw, 28px);
+    text-shadow: 0 2px 10px rgba(0,0,0,.4); letter-spacing: 1px;
+    animation: pulse 1.6s ease-in-out infinite; position: relative; z-index: 2;
+  }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .45; } }
+
+  .spark {
+    position: absolute; border-radius: 50%;
+    background: #fff; box-shadow: 0 0 10px 3px rgba(255,255,255,.8);
+    animation: twinkle 2.4s ease-in-out infinite; pointer-events: none;
+  }
+  @keyframes twinkle {
+    0%,100% { transform: scale(.2); opacity: .2; }
+    50%     { transform: scale(1.4); opacity: 1; }
+  }
+
+  /* ---------- Вспышка и взрыв из подсолнухов ---------- */
+  #flash {
+    position: fixed; inset: 0; z-index: 12; opacity: 0; pointer-events: none;
+    background: radial-gradient(circle, #ffffff 0%, #ffe066 35%, rgba(255,224,102,0) 70%);
+  }
+  #flash.go { animation: flash 1s ease-out forwards; }
+  @keyframes flash {
+    0%   { opacity: 0; transform: scale(.2); }
+    30%  { opacity: 1; transform: scale(1.2); }
+    100% { opacity: 0; transform: scale(1.8); }
+  }
+  .boom {
+    position: fixed; left: 50%; top: 50%; width: 70px; height: 98px;
+    margin: -49px 0 0 -35px; z-index: 11; pointer-events: none;
+    animation: boom 1.8s cubic-bezier(.15,.7,.3,1) forwards;
+  }
+  @keyframes boom {
+    0%   { transform: scale(.1) rotate(0deg); opacity: 1; }
+    60%  { opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(1.1); opacity: 0; }
+  }
+
+  /* ---------- Природа ---------- */
+  #scene {
+    position: fixed; inset: 0; z-index: 1; overflow: hidden;
+    background: linear-gradient(#4aa8e8 0%, #8fd3f7 50%, #d9f1ff 80%, #fff4c2 100%);
+    opacity: 0; transition: opacity 1.2s ease;
+  }
+  #scene.show { opacity: 1; }
+  .sun {
+    position: absolute; top: 8%; right: 14%; width: 120px; height: 120px; border-radius: 50%;
+    background: radial-gradient(circle, #fffde7 0%, #ffe066 55%, rgba(255,224,102,0) 72%);
+    box-shadow: 0 0 80px 30px rgba(255,236,140,.6);
+  }
+
+  /* Облака */
+  #clouds { position: absolute; inset: 0; pointer-events: none; }
+  .cloud {
+    position: absolute; opacity: .92;
+    animation: drift linear infinite;
+    filter: drop-shadow(0 6px 10px rgba(80,120,170,.18));
+  }
+  @keyframes drift {
+    from { transform: translateX(-45vw); }
+    to   { transform: translateX(145vw); }
+  }
+
+  .mountains, .hills { position: absolute; left: 0; width: 100%; }
+  .mountains { bottom: 24%; height: 52%; }
+  .hills     { bottom: 0; height: 36%; }
+
+  /* Поле-грядка */
+  .field { position: absolute; left: 0; right: 0; bottom: 0; height: 40%; }
+  .flower {
+    position: absolute; transform-origin: bottom center;
+    animation: sway 4s ease-in-out infinite; filter: drop-shadow(0 4px 6px rgba(0,0,0,.25));
+  }
+  @keyframes sway {
+    0%,100% { transform: rotate(-4deg); }
+    50%     { transform: rotate(4deg); }
+  }
+
+  /* ---------- Падающая картинка и вторая картинка (без рамок) ---------- */
+  .photo {
+    --ph: min(56vh, 500px);
+    position: fixed; left: 50%; z-index: 5;
+    height: var(--ph); width: auto; max-width: min(48vw, 520px);
+    object-fit: contain; background: none; border: none; box-shadow: none; border-radius: 0;
+    transform: translateX(-50%);
+  }
+  #photo1 {
+    top: calc(-1 * var(--ph) - 5vh);
+  }
+  #photo1.fall {
+    top: calc(80vh - var(--ph));     /* низ картинки опускается на поле */
+    transition: top 7s linear;
+  }
+  #photo1.gone {
+    opacity: 0; transition: opacity 1s ease;
+  }
+  #photo2 {
+    top: calc(80vh - var(--ph));
+    opacity: 0; transform: translateX(-50%) scale(.9);
+    transition: opacity 1.5s ease, transform 1.5s ease;
+  }
+  #photo2.show { opacity: 1; transform: translateX(-50%) scale(1); }
+
+  /* Текст с переливающимся градиентом */
+  #msgbox {
+    position: absolute; left: 50%; top: 91%; transform: translate(-50%, -50%);
+    width: 92%; max-width: 1000px; padding: 16px 34px; border-radius: 28px;
+    background: rgba(20, 20, 60, .45); backdrop-filter: blur(4px);
+    text-align: center; opacity: 0; transition: opacity 2.5s ease; z-index: 6;
+  }
+  #msgbox.show { opacity: 1; }
+  .gradient-text {
+    font-family: 'Great Vibes', 'Brush Script MT', cursive;
+    font-size: clamp(2rem, 6vw, 4.4rem); line-height: 1.25;
+    background: linear-gradient(90deg, #ffffff, #ffd60a, #ff8fab, #c4b5fd, #86efac, #38bdf8, #ffffff);
+    background-size: 300% auto;
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: transparent;
+    animation: shine 4s linear infinite;
+    filter: drop-shadow(0 3px 8px rgba(0,0,0,.5));
+  }
+  @keyframes shine { to { background-position: 300% center; } }
+</style>
+</head>
+<body>
+
+<!-- Стартовый экран -->
+<div id="start">
+  <div class="gift">🎁</div>
+  <div class="hint">Click here to open the gift</div>
+</div>
+
+<!-- Вспышка и взрыв -->
+<div id="flash"></div>
+
+<!-- Природа -->
+<div id="scene">
+  <div class="sun"></div>
+  <div id="clouds"></div>
+  <svg class="mountains" viewBox="0 0 1440 400" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="gFar" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="30%" stop-color="#e3ebf5"/>
+        <stop offset="60%" stop-color="#9fb2cc"/>
+        <stop offset="100%" stop-color="#7d93b3"/>
+      </linearGradient>
+      <linearGradient id="gMid" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#f4f7fb"/>
+        <stop offset="25%" stop-color="#c3d0e0"/>
+        <stop offset="55%" stop-color="#6f86a6"/>
+        <stop offset="100%" stop-color="#4b6284"/>
+      </linearGradient>
+      <linearGradient id="gNear" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#dfe7f0"/>
+        <stop offset="20%" stop-color="#7f8fa6"/>
+        <stop offset="60%" stop-color="#4e6a4f"/>
+        <stop offset="100%" stop-color="#34533a"/>
+      </linearGradient>
+    </defs>
+    <path id="ridgeFar"  fill="url(#gFar)"  opacity=".75"/>
+    <path id="ridgeMid"  fill="url(#gMid)"/>
+    <path id="ridgeNear" fill="url(#gNear)"/>
+  </svg>
+  <svg class="hills" viewBox="0 0 1440 300" preserveAspectRatio="none">
+    <path d="M0,140 C240,60 480,200 720,120 C960,40 1200,170 1440,100 L1440,300 L0,300 Z" fill="#7cc45a"/>
+    <path d="M0,200 C300,130 560,250 860,180 C1100,120 1300,220 1440,190 L1440,300 L0,300 Z" fill="#4f9e3a"/>
+  </svg>
+  <div class="field" id="field"></div>
+</div>
+
+<!-- Первая картинка (падает). Замените photo1.jpg на свою -->
+<img id="photo1" class="photo" src="assets/Anime%20Girl%20Slipping%20on%20Wet%20Floor%20(1).png" alt="">
+
+<!-- Вторая картинка (появляется, когда первая дойдёт до поля). Замените photo2.jpg на свою -->
+<img id="photo2" class="photo" src="assets/Smiling%20Hijabi%20with%20Sunflowers%20(1).png" alt="">
+
+<!-- Поздравление -->
+<div id="msgbox">
+  <div class="gradient-text">May Allah surround you with His love and mercy</div>
+</div>
+
+<!-- Музыка -->
+<audio id="music" loop src="assets/Quran.mp3"></audio>
+
+<script>
+  const start   = document.getElementById('start');
+  const flash   = document.getElementById('flash');
+  const scene   = document.getElementById('scene');
+  const photo1  = document.getElementById('photo1');
+  const photo2  = document.getElementById('photo2');
+  const msgbox  = document.getElementById('msgbox');
+  const music   = document.getElementById('music');
+  const field   = document.getElementById('field');
+  const clouds  = document.getElementById('clouds');
+
+  // Генератор случайных чисел с фиксированным зерном (горы каждый раз одинаковые)
+  function makeRand(seed) {
+    let s = seed;
+    return () => (s = (s * 16807) % 2147483647) / 2147483647;
+  }
+
+  // Реалистичный хребет: метод midpoint displacement
+  function ridgePath(seed, baseY, amp, rough) {
+    const rnd = makeRand(seed);
+    const n = 128;
+    const h = new Array(n + 1).fill(0);
+    h[0] = rnd(); h[n] = rnd();
+    let step = n, scale = 1;
+    while (step > 1) {
+      const half = step / 2;
+      for (let i = half; i < n; i += step) {
+        h[i] = (h[i - half] + h[i + half]) / 2 + (rnd() - 0.5) * scale;
+      }
+      scale *= rough;
+      step = half;
+    }
+    const min = Math.min(...h), max = Math.max(...h);
+    let d = '';
+    for (let i = 0; i <= n; i++) {
+      const x = (i / n) * 1440;
+      const y = baseY - ((h[i] - min) / (max - min)) * amp;
+      d += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1) + ' ';
+    }
+    return d + 'L1440,400 L0,400 Z';
+  }
+  document.getElementById('ridgeFar').setAttribute('d',  ridgePath(11, 250, 190, 0.58));
+  document.getElementById('ridgeMid').setAttribute('d',  ridgePath(29, 300, 150, 0.55));
+  document.getElementById('ridgeNear').setAttribute('d', ridgePath(47, 360, 95, 0.5));
+
+  // Облака
+  const cloudSVG = `<svg viewBox="0 0 220 90" width="100%" height="100%">
+    <g fill="#ffffff">
+      <circle cx="60" cy="55" r="28"/>
+      <circle cx="105" cy="38" r="38"/>
+      <circle cx="155" cy="50" r="30"/>
+      <circle cx="190" cy="62" r="20"/>
+      <rect x="35" y="55" width="170" height="28" rx="14"/>
+    </g>
+  </svg>`;
+  const cloudRnd = makeRand(123);
+  for (let i = 0; i < 7; i++) {
+    const c = document.createElement('div');
+    c.className = 'cloud';
+    const w = 160 + cloudRnd() * 200;
+    c.style.width = w + 'px';
+    c.style.height = (w * 90 / 220) + 'px';
+    c.style.top = (4 + cloudRnd() * 30) + '%';
+    c.style.left = '0';
+    c.style.animationDuration = (70 + cloudRnd() * 70) + 's';
+    c.style.animationDelay = (-cloudRnd() * 140) + 's';
+    c.style.opacity = (0.6 + cloudRnd() * 0.35).toFixed(2);
+    c.innerHTML = cloudSVG;
+    clouds.appendChild(c);
+  }
+
+  // Звёздочки на стартовом экране
+  for (let i = 0; i < 40; i++) {
+    const s = document.createElement('span');
+    s.className = 'spark';
+    s.style.left = Math.random() * 100 + '%';
+    s.style.top = Math.random() * 100 + '%';
+    s.style.animationDelay = (Math.random() * 2.4) + 's';
+    const size = 4 + Math.random() * 8;
+    s.style.width = s.style.height = size + 'px';
+    start.appendChild(s);
+  }
+
+  // Подсолнух (SVG)
+  function sunflower(size) {
+    let petals = '';
+    for (let i = 0; i < 14; i++) {
+      petals += `<ellipse cx="50" cy="26" rx="9" ry="19" fill="#ffd60a" transform="rotate(${i * 360 / 14} 50 50)"/>`;
+    }
+    return `<svg width="${size}" height="${size * 1.4}" viewBox="0 0 100 140">
+      <line x1="50" y1="70" x2="50" y2="140" stroke="#3a7d2c" stroke-width="4"/>
+      <ellipse cx="40" cy="108" rx="10" ry="4" fill="#4caf50" transform="rotate(-25 40 108)"/>
+      ${petals}
+      <circle cx="50" cy="50" r="15" fill="#6b3e10"/>
+      <circle cx="50" cy="50" r="9" fill="#8d5a1c"/>
+    </svg>`;
+  }
+
+  // Одуванчик (SVG)
+  function dandelion(size) {
+    let rays = '';
+    for (let i = 0; i < 18; i++) {
+      const a = i * 20 * Math.PI / 180;
+      const x = 30 + Math.cos(a) * 22, y = 30 + Math.sin(a) * 22;
+      rays += `<line x1="30" y1="30" x2="${x}" y2="${y}" stroke="#ffffff" stroke-width="1.2"/>
+               <circle cx="${x}" cy="${y}" r="2" fill="#ffffff"/>`;
+    }
+    return `<svg width="${size}" height="${size * 1.8}" viewBox="0 0 60 108">
+      <line x1="30" y1="36" x2="30" y2="108" stroke="#3f8f2f" stroke-width="2.5"/>
+      <path d="M30,90 q-12,-6 -14,-16 q10,4 14,16 Z" fill="#4caf50"/>
+      ${rays}
+      <circle cx="30" cy="30" r="7" fill="#ffe066"/>
+    </svg>`;
+  }
+
+  // Грядка: много рядов цветов от дальнего края к переднему
+  function placeFlowers() {
+    field.innerHTML = '';
+    const rows = 13, perRow = 34;
+    for (let r = 0; r < rows; r++) {
+      const depth = r / (rows - 1);             // 0 — дальний ряд, 1 — ближний
+      const bottom = 1 + (1 - depth) * 30;      // дальние ряды выше
+      const scale = 0.6 + depth * 0.8;          // ближние крупнее
+      for (let i = 0; i < perRow; i++) {
+        const el = document.createElement('div');
+        el.className = 'flower';
+        const isSun = Math.random() < 0.35;
+        const size = (isSun ? 42 + Math.random() * 36 : 20 + Math.random() * 20) * scale;
+        el.innerHTML = isSun ? sunflower(size) : dandelion(size);
+        el.style.left = ((i / perRow) * 100 + (Math.random() * 4 - 2)) + '%';
+        el.style.bottom = (bottom + Math.random() * 1.5) + '%';
+        el.style.zIndex = r;
+        el.style.animationDelay = (Math.random() * 4) + 's';
+        field.appendChild(el);
+      }
+    }
+  }
+  placeFlowers();
+
+  // Взрыв из подсолнухов
+  function explodeSunflowers() {
+    const count = 36;
+    for (let i = 0; i < count; i++) {
+      const el = document.createElement('div');
+      el.className = 'boom';
+      el.innerHTML = sunflower(70);
+      const angle = (i / count) * Math.PI * 2 + Math.random() * 0.2;
+      const dist = 300 + Math.random() * 350;
+      el.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+      el.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+      el.style.setProperty('--rot', (Math.random() * 720 - 360) + 'deg');
+      el.style.animationDelay = (Math.random() * 0.15) + 's';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 2200);
+    }
+  }
+
+  // Клик по подарку
+  start.addEventListener('click', () => {
+    start.style.opacity = '0';
+    setTimeout(() => start.style.display = 'none', 600);
+
+    music.volume = 0.6;
+    music.play().catch(() => {});   // музыка стартует после клика, так требуют браузеры
+
+    // 1. Вспышка и взрыв подсолнухов
+    flash.classList.add('go');
+    explodeSunflowers();
+
+    // 2. Открывается природа
+    setTimeout(() => scene.classList.add('show'), 350);
+
+    // 3. Первая картинка медленно падает и садится на поле
+    setTimeout(() => photo1.classList.add('fall'), 1200);
+
+    // 4. Когда первая картинка приземлилась, появляется вторая
+    photo1.addEventListener('transitionend', () => {
+      photo1.classList.add('gone');
+      photo2.classList.add('show');
+      // 5. Затем появляется поздравление
+      setTimeout(() => msgbox.classList.add('show'), 2000);
+    }, { once: true });
+  });
+</script>
+</body>
+</html>
